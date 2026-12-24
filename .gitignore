@@ -20,9 +20,6 @@
 /.next.nosync/
 /out/
 
-# oversized video exceeding GitHub 100 MB limit (host via external storage / compress)
-public/video/C0053.MP4
-
 # production
 /build
 
