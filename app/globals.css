@@ -1,26 +1,276 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=Tangerine:wght@400;700&display=swap');
 @import "tailwindcss";
 
+
+/* ─── Design Tokens ────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* House of Swar Master Brand Palette */
+  --hos-midnight-navy: #0A131D;
+  --hos-antique-gold:  #C6A15B;
+  --hos-oxblood-red:   #641C2A;
+  --hos-warm-ivory:    #F2EBDD;
+  --hos-stone-grey:    #AFA99D;
+
+  /* Heritage Palette — Unified Midnight Navy Identity */
+  --stone-deep:    #0A131D;
+  --stone-dark:    #0D1B2A;
+  --stone-mid:     #172635;
+  --stone-warm:    #223344;
+  --stone-light:   #4A6076;
+  --stone-pale:    #8DA4BA;
+
+  --brass:         #dfba73;
+  --brass-bright:  #dfba73;
+  --brass-dim:     #a98b58;
+  --brass-glow:    rgba(223, 186, 115, 0.25);
+
+  --parchment:     #F6EFDE;
+  --parchment-dim: #E8DDC8;
+  --ink:           #0A131D;
+
+  --lantern-warm:  rgba(223, 186, 115, 0.18);
+  --lantern-core:  rgba(223, 186, 115, 0.35);
+  --rain-drop:     rgba(200, 220, 255, 0.15);
+
+  /* Typography System — Tangerine Headings & Poppins Italic Supporting Text */
+  --font-heading:    'Tangerine', cursive;
+  --font-supporting: 'Poppins', sans-serif;
+  --font-serif:      'Cormorant Garamond', 'Georgia', serif;
+  --font-fell-body:  'IM Fell English', 'Georgia', serif;
+  --font-inscribe:   'Cinzel', 'Times New Roman', serif;
+  --font-script:     'Tangerine', cursive;
+
+  /* Spacing / Sizing */
+  --vh: 1vh;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ─── Base Reset ───────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  height: 100%;
+  font-size: 16px;
+  background: var(--stone-deep);
+  scroll-behavior: auto; /* Lenis handles smooth scroll */
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100%;
+  background: var(--stone-deep);
+  color: var(--parchment);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  cursor: none;
 }
+
+a, button, [role="button"], select, input, textarea {
+  cursor: none !important;
+}
+
+/* ─── Custom Scrollbar ─────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--stone-deep); }
+::-webkit-scrollbar-thumb {
+  background: var(--brass-dim);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--brass); }
+
+/* ─── Selection ────────────────────────────────────────────── */
+::selection {
+  background: var(--brass-glow);
+  color: var(--parchment);
+}
+
+/* ─── Cinematic Cursor ─────────────────────────────────────── */
+.cursor-ring {
+  position: fixed;
+  top: 0; left: 0;
+  width: 40px; height: 40px;
+  border: 1px solid var(--brass);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease, opacity 0.3s ease;
+  mix-blend-mode: difference;
+}
+.cursor-dot {
+  position: fixed;
+  top: 0; left: 0;
+  width: 5px; height: 5px;
+  background: var(--brass-bright);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring.hovering {
+  width: 60px; height: 60px;
+  border-color: var(--brass-bright);
+  opacity: 0.6;
+}
+
+/* ─── Typography Utilities ─────────────────────────────────── */
+.text-inscribed {
+  font-family: var(--font-inscribe);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+.text-manuscript {
+  font-family: var(--font-fell);
+  font-style: italic;
+  color: var(--parchment-dim);
+}
+.text-heritage {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  letter-spacing: 0.05em;
+}
+
+/* ─── Scene Containers ─────────────────────────────────────── */
+.scene {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ─── Grain overlay ────────────────────────────────────────── */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 128px 128px;
+}
+
+/* ─── Vignette ─────────────────────────────────────────────── */
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    transparent 40%,
+    rgba(10, 19, 29, 0.78) 100%
+  );
+}
+
+/* ─── Keyframes ────────────────────────────────────────────── */
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  92%       { opacity: 1; }
+  93%       { opacity: 0.85; }
+  94%       { opacity: 1; }
+  96%       { opacity: 0.9; }
+  97%       { opacity: 1; }
+}
+
+@keyframes lanternSway {
+  0%, 100% { transform: rotate(-1.5deg) translateY(0px); }
+  50%       { transform: rotate(1.5deg) translateY(2px); }
+}
+
+@keyframes rainFall {
+  0%   { transform: translateY(-10px) translateX(0); opacity: 0; }
+  10%  { opacity: 0.6; }
+  90%  { opacity: 0.3; }
+  100% { transform: translateY(100vh) translateX(-20px); opacity: 0; }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.7; }
+  50%       { opacity: 1; }
+}
+
+@keyframes scriptFade {
+  0%   { opacity: 0; transform: scale(0.96) translateY(8px); }
+  20%  { opacity: 1; transform: scale(1) translateY(0); }
+  80%  { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(1.02) translateY(-6px); }
+}
+
+@keyframes doorLight {
+  0%, 100% { opacity: 0.6; }
+  50%       { opacity: 0.9; }
+}
+
+@keyframes shimmerBrass {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+/* ─── Brass shimmer text ───────────────────────────────────── */
+.brass-shimmer {
+  background: linear-gradient(
+    105deg,
+    var(--brass-dim) 0%,
+    var(--brass-bright) 40%,
+    var(--brass) 50%,
+    var(--brass-bright) 60%,
+    var(--brass-dim) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmerBrass 6s linear infinite;
+}
+
+/* ─── Door glow edges ──────────────────────────────────────── */
+.door-glow-edge {
+  box-shadow:
+    0 0 30px 8px rgba(255, 180, 60, 0.3),
+    0 0 60px 20px rgba(200, 140, 30, 0.15),
+    inset 0 0 40px rgba(0,0,0,0.8);
+}
+
+/* ─── Rain canvas ──────────────────────────────────────────── */
+.rain-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0.45;
+}
+
+/* ─── Archway hover glow ───────────────────────────────────── */
+.arch-glow {
+  transition: filter 0.8s ease, box-shadow 0.8s ease;
+}
+.arch-glow:hover {
+  filter: brightness(1.4);
+}
+
+/* ─── Utility: hide scrollbar visually ─────────────────────── */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ─── Reserve Archive: 1:1 Symmetrical Two-Column Grid ────── */
+.reserve-two-column-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(16px, 2.6vw, 32px);
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .reserve-two-column-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
