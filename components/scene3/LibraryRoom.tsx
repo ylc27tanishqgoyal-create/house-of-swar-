@@ -105,7 +105,7 @@ export function LibraryRoom({ step, setStep, initialRoom, onBack }: LibraryRoomP
 
   return (
     <motion.div
-      className="fixed inset-0 overflow-hidden"
+      className="hos-gallery-root fixed inset-0 overflow-hidden"
       style={{
         zIndex: 40,
         backgroundColor: "#0A131D",
@@ -118,6 +118,16 @@ export function LibraryRoom({ step, setStep, initialRoom, onBack }: LibraryRoomP
       animate={{ opacity: 1 }}
       transition={{ duration: 1.8, ease: "easeInOut" }}
     >
+      <style jsx global>{`
+        @media (max-width: 768px) {
+          .hos-gallery-root {
+            background-image: url('/images/g.png?v=2') !important;
+            background-size: cover !important;
+            background-position: center bottom !important;
+            background-repeat: no-repeat !important;
+          }
+        }
+      `}</style>
       {/* ── Scene 5: Archive Hall Corridor View ── */}
       {step === 5 && (
         <motion.div

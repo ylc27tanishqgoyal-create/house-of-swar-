@@ -336,50 +336,75 @@ export function AudioControl({ variant, visible = true }: AudioControlProps) {
   }
 
   return (
-    <button
-      type="button"
-      data-audio-control="true"
-      onClick={handleToggle}
-      aria-label={isPlaying ? "Pause audio" : "Play audio"}
-      aria-pressed={isPlaying}
-      style={{
-        position: "fixed",
-        bottom: "24px",
-        right: "28px",
-        zIndex: 9990,
-        display: "inline-flex",
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "8px",
-        whiteSpace: "nowrap",
-        cursor: "pointer",
-        userSelect: "none",
-        pointerEvents: "auto",
-        fontFamily: "'Poppins', sans-serif",
-        fontStyle: "italic",
-        fontSize: "10px",
-        fontWeight: 500,
-        letterSpacing: "0.2em",
-        textTransform: "uppercase",
-        lineHeight: 1,
-        color: isPlaying ? "#dfba73" : "#f5e6c8",
-        backgroundColor: "rgba(10, 19, 29, 0.84)",
-        border: isPlaying
-          ? "1px solid rgba(223, 186, 115, 0.58)"
-          : "1px solid rgba(245, 230, 200, 0.4)",
-        borderRadius: "9999px",
-        padding: "9px 15px",
-        backdropFilter: "blur(10px)",
-        WebkitBackdropFilter: "blur(10px)",
-        boxShadow: "0 8px 24px rgba(0, 0, 0, 0.5)",
-        opacity: 1,
-        visibility: "visible",
-        transition: "color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease",
-      }}
-    >
-      {isPlaying ? <PauseIcon /> : <PlayIcon />}
-      <span>{isPlaying ? "PAUSE AUDIO" : "PLAY AUDIO"}</span>
-    </button>
+    <>
+      <button
+        type="button"
+        className="hos-audio-btn--corner"
+        data-audio-control="true"
+        onClick={handleToggle}
+        aria-label={isPlaying ? "Pause audio" : "Play audio"}
+        aria-pressed={isPlaying}
+        style={{
+          position: "fixed",
+          bottom: "24px",
+          right: "28px",
+          zIndex: 9990,
+          display: "inline-flex",
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "8px",
+          whiteSpace: "nowrap",
+          cursor: "pointer",
+          userSelect: "none",
+          pointerEvents: "auto",
+          fontFamily: "'Poppins', sans-serif",
+          fontStyle: "italic",
+          fontSize: "10px",
+          fontWeight: 500,
+          letterSpacing: "0.2em",
+          textTransform: "uppercase",
+          lineHeight: 1,
+          color: isPlaying ? "#dfba73" : "#f5e6c8",
+          backgroundColor: "rgba(10, 19, 29, 0.84)",
+          border: isPlaying
+            ? "1px solid rgba(223, 186, 115, 0.58)"
+            : "1px solid rgba(245, 230, 200, 0.4)",
+          borderRadius: "9999px",
+          padding: "9px 15px",
+          backdropFilter: "blur(10px)",
+          WebkitBackdropFilter: "blur(10px)",
+          boxShadow: "0 8px 24px rgba(0, 0, 0, 0.5)",
+          opacity: 1,
+          visibility: "visible",
+          transition: "color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease",
+        }}
+      >
+        <span className="hos-audio-icon" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+          {isPlaying ? <PauseIcon /> : <PlayIcon />}
+        </span>
+        <span className="hos-audio-label">{isPlaying ? "PAUSE AUDIO" : "PLAY AUDIO"}</span>
+      </button>
+      <style jsx>{`
+        @media (max-width: 768px) {
+          .hos-audio-btn--corner {
+            width: 36px !important;
+            height: 36px !important;
+            padding: 0 !important;
+            gap: 0 !important;
+            border-radius: 9999px !important;
+            bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+            right: calc(16px + env(safe-area-inset-right, 0px)) !important;
+            box-shadow: 0 5px 16px rgba(0, 0, 0, 0.58) !important;
+          }
+          .hos-audio-label {
+            display: none !important;
+          }
+          .hos-audio-icon {
+            transform: scale(0.96);
+          }
+        }
+      `}</style>
+    </>
   );
 }

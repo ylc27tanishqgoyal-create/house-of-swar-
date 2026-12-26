@@ -13,6 +13,16 @@ interface Props {
 export function Courtyard({ visible, progress }: Props) {
   const [libraryHovered, setLibraryHovered] = useState(false);
   const [rainIn, setRainIn] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 768px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     if (visible) {
@@ -75,26 +85,33 @@ export function Courtyard({ visible, progress }: Props) {
         <div className="absolute inset-0">
            {/* Fallback color while image loads */}
            <div className="absolute inset-0 bg-[#0A131D]"></div>
-           <img 
-            src="/images/courtyard.jpg"
-            alt="Courtyard"
-            className="absolute inset-0 w-full h-full object-cover"
-            style={{
-               filter: `brightness(${1 + progress * 0.42 + (libraryHovered ? 0.05 : 0)}) saturate(${1 + progress * 0.22})`
-            }}
-          />
+           <picture>
+             <source media="(max-width: 768px)" srcSet="/images/mobilecourtyard.png" />
+             <img 
+              src="/images/courtyard.jpg"
+              alt="Courtyard"
+              className="absolute inset-0 w-full h-full object-cover object-center"
+              style={{
+                 filter: `brightness(${1 + progress * 0.42 + (libraryHovered ? 0.05 : 0)}) saturate(${1 + progress * 0.22})`
+              }}
+            />
+           </picture>
         </div>
 
         {/* Cloud shadows */}
         <CloudShadows opacity={exteriorOpacity} />
 
-        {/* Lantern flickering overlays. Positioned approximately where the lanterns are in the image */}
+        {/* Lantern flickering overlays. Positioned for desktop courtyard.jpg; suppress central-right blobs on mobile vertical asset */}
         <LanternGlow x="12%" y="30%" />
         <LanternGlow x="18%" y="42%" />
-        <LanternGlow x="55%" y="54%" />
-        <LanternGlow x="70%" y="54%" />
-        <LanternGlow x="84%" y="54%" />
-        <LanternGlow x="96%" y="51%" />
+        {!isMobile && (
+          <>
+            <LanternGlow x="55%" y="54%" />
+            <LanternGlow x="70%" y="54%" />
+            <LanternGlow x="84%" y="54%" />
+            <LanternGlow x="96%" y="51%" />
+          </>
+        )}
 
         {/* Water reflections at the bottom */}
         <WaterReflections opacity={exteriorOpacity} libraryHovered={libraryHovered} />

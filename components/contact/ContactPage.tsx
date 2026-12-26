@@ -35,6 +35,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
 
   return (
     <div
+      className="hos-contact-root"
       style={{
         position: "relative",
         minHeight: "100vh",
@@ -88,6 +89,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
             <div>
               {/* CORRESPONDENCE gold label + fine divider */}
               <div
+                className="hos-contact-eyebrow-row"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -118,6 +120,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
 
               {/* Main Heading: Write to Us. */}
               <h1
+                className="hos-contact-heading"
                 style={{
                   fontFamily: "'Tangerine', cursive",
                   fontSize: "clamp(3.8rem, 5.8vw, 5.4rem)",
@@ -133,6 +136,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
 
               {/* Short fine gold divider below heading */}
               <div
+                className="hos-contact-short-rule"
                 style={{
                   width: "56px",
                   height: "1px",
@@ -143,6 +147,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
 
               {/* Supporting Paragraph in Poppins Italic */}
               <p
+                className="hos-contact-intro"
                 style={{
                   fontFamily: "'Poppins', sans-serif",
                   fontStyle: "italic",
@@ -176,6 +181,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
             >
               {/* Row 1: EMAIL */}
               <div
+                className="hos-contact-detail-row"
                 style={{
                   borderBottom: "1px solid rgba(198, 164, 106, 0.18)",
                   paddingBottom: "18px",
@@ -196,6 +202,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                   EMAIL
                 </span>
                 <div
+                  className="hos-contact-copy-row"
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -247,6 +254,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
 
               {/* Row 2: PHONE */}
               <div
+                className="hos-contact-detail-row"
                 style={{
                   borderBottom: "1px solid rgba(198, 164, 106, 0.18)",
                   paddingBottom: "18px",
@@ -267,6 +275,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                   PHONE
                 </span>
                 <div
+                  className="hos-contact-copy-row"
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -406,6 +415,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
 
       {/* ── Discreet Prestigious Footer Note ── */}
       <footer
+        className="hos-contact-footer"
         style={{
           position: "relative",
           zIndex: 2,
@@ -444,6 +454,70 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
             gap: 12px !important;
           }
           .hos-response-time-divider {
+            display: none !important;
+          }
+        }
+        @media (max-width: 768px) {
+          .hos-contact-root {
+            background-image: url('/images/cs.png?v=2') !important;
+            background-size: cover !important;
+            background-position: center bottom !important;
+            background-repeat: no-repeat !important;
+            background-attachment: scroll !important;
+            padding-top: calc(106px + env(safe-area-inset-top, 0px)) !important;
+            padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+            justify-content: flex-start !important;
+          }
+          .hos-contact-main {
+            padding-left: 22px !important;
+            padding-right: 46px !important;
+          }
+          .hos-contact-grid {
+            gap: 20px !important;
+            margin-bottom: 22px !important;
+          }
+          .hos-contact-eyebrow-row {
+            margin-bottom: 8px !important;
+          }
+          .hos-contact-heading {
+            font-size: 3.15rem !important;
+            margin-bottom: 10px !important;
+          }
+          .hos-contact-short-rule {
+            margin-bottom: 12px !important;
+          }
+          .hos-contact-intro {
+            font-size: 12px !important;
+            line-height: 1.62 !important;
+            max-width: 310px !important;
+          }
+          .hos-contact-detail-row {
+            padding-bottom: 12px !important;
+            margin-bottom: 12px !important;
+            width: 100% !important;
+          }
+          .hos-contact-copy-row {
+            padding-right: 4px !important;
+            gap: 8px !important;
+          }
+          .hos-contact-copy-row a {
+            font-size: 12.5px !important;
+          }
+          .hos-contact-copy-row button {
+            display: none !important;
+          }
+          .hos-response-time-box {
+            padding: 14px 16px !important;
+            gap: 8px !important;
+            background: rgba(10, 19, 29, 0.72) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+          }
+          .hos-response-time-box p {
+            font-size: 11px !important;
+            line-height: 1.56 !important;
+          }
+          .hos-contact-footer {
             display: none !important;
           }
         }

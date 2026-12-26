@@ -541,7 +541,9 @@ export default function DistressedDenim({
         const m = Math.abs(vx) + Math.abs(vy) + Math.abs(vz)
         if (m > moving) moving = m
       }
-      for (let it = 0; it < 12; it++) {
+      const isMobilePerf = window.innerWidth <= 768
+      const solverIters = isMobilePerf ? 4 : 12
+      for (let it = 0; it < solverIters; it++) {
         for (let c = 0; c < alive.length; c++) {
           if (!alive[c]) continue
           const a = cA[c]
@@ -698,10 +700,10 @@ export default function DistressedDenim({
     const frame = () => {
       raf = 0
       if (!visible) return
-      const moving = Math.max(step(), step())
+      const moving = window.innerWidth <= 768 ? step() : Math.max(step(), step())
       render()
       still = moving < 0.03 && !pointer.on ? still + 1 : 0
-      if (still < 40) raf = requestAnimationFrame(frame)
+      if (still < (window.innerWidth <= 768 ? 24 : 40)) raf = requestAnimationFrame(frame)
     }
 
     function wake() {
@@ -713,7 +715,10 @@ export default function DistressedDenim({
       const rect = root.getBoundingClientRect()
       const nw = Math.max(1, Math.round(rect.width))
       const nh = Math.max(1, Math.round(rect.height))
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr =
+        window.innerWidth <= 768
+          ? Math.min(window.devicePixelRatio || 1, 1.25)
+          : Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = Math.round(nw * dpr)
       canvas.height = Math.round(nh * dpr)
       if (nw === w && nh === h) return render()

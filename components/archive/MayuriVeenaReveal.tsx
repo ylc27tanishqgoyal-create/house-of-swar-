@@ -18,11 +18,14 @@ interface MayuriVeenaRevealProps {
 
 export default function MayuriVeenaReveal({ onReserve, onBack }: MayuriVeenaRevealProps) {
   // Fold 1: Velvet Cloth Tear Reveal State
-  const [tearProgress, setTearProgress] = useState(0)
   const [isRevealed, setIsRevealed] = useState(false)
   const isRevealingRef = useRef(false)
   const strokeCountRef = useRef(0)
   const lastProgressRef = useRef(0)
+  const currentProgressRef = useRef(0)
+  const swipeStartProgressRef = useRef(0)
+  const distinctSwipesRef = useRef(0)
+  const velvetBoxRef = useRef<HTMLDivElement>(null)
 
   // Lightbox Modal State
   const [modalImage, setModalImage] = useState<{ src: string; alt: string; caption?: string } | null>(null)
@@ -44,8 +47,13 @@ export default function MayuriVeenaReveal({ onReserve, onBack }: MayuriVeenaReve
   isRevealedRef.current = isRevealed
 
   // After approx two drag strokes or exposed ratio >= 12%, veil falls away gracefully
+  // On mobile (<= 768px), requires TWO distinct touch swipes so the first swipe pauses at an intermediate reveal.
   const handleTearProgress = useCallback((progress: number) => {
-    setTearProgress(progress)
+    currentProgressRef.current = progress
+    if (typeof window !== "undefined" && window.innerWidth <= 768) {
+      // Mobile waits for distinct swipe completion (pointerup/touchend) before advancing to reveal
+      return
+    }
     if (progress - lastProgressRef.current > 0.03) {
       strokeCountRef.current += 1
       lastProgressRef.current = progress
@@ -55,6 +63,243 @@ export default function MayuriVeenaReveal({ onReserve, onBack }: MayuriVeenaReve
       setTimeout(() => {
         setIsRevealed(true)
       }, 350)
+    }
+  }, [])
+
+  // Mobile-only: count genuinely distinct touch swipes on the velvet veil
+  useEffect(() => {
+    if (typeof window === "undefined" || window.innerWidth > 768) return
+    const box = velvetBoxRef.current
+    if (!box) return
+
+    const onStart = () => {
+      swipeStartProgressRef.current = currentProgressRef.current
+    }
+    const onEnd = () => {
+      if (isRevealingRef.current) return
+      const toreThisSwipe = currentProgressRef.current > swipeStartProgressRef.current + 0.008
+      if (!toreThisSwipe) return
+      distinctSwipesRef.current += 1
+      if (distinctSwipesRef.current >= 2 || currentProgressRef.current >= 0.45) {
+        isRevealingRef.current = true
+        setIsRevealed(true)
+      }
+    }
+
+    box.addEventListener("pointerdown", onStart, { passive: true })
+    box.addEventListener("pointerup", onEnd, { passive: true })
+    box.addEventListener("pointercancel", onEnd, { passive: true })
+    return () => {
+      box.removeEventListener("pointerdown", onStart)
+      box.removeEventListener("pointerup", onEnd)
+      box.removeEventListener("pointercancel", onEnd)
+    }
+  }, [])
+
+  // Mobile-only (<= 768px): deterministic 8-state GPU-composited stacking controller.
+  // One independent swipe = exactly ONE state change:
+  //   0: Sec1 opening   | 1: Sec1 remaining
+  //   2: Sec2 opening   | 3: Sec2 remaining  (Sec2 stacks fully over Sec1)
+  //   4: Sec3 opening   | 5: Sec3 remaining  (Sec3 stacks fully over Sec2)
+  //   6: Sec4 opening   | 7: Sec4 remaining  (Sec4 stacks fully over Sec3)
+  // Zero scrollTop mutations, zero scroll-snap fighting, zero partial stacking, zero flicker.
+  // Desktop/laptop (> 768px) is completely untouched.
+  useEffect(() => {
+    if (typeof window === "undefined" || window.innerWidth > 768) return
+    const container = containerRef.current
+    if (!container) return
+    const scrollerEl = container.closest("[data-scrollable='true']") as HTMLElement | null
+    const folds = [
+      fold1Ref.current,
+      fold2Ref.current,
+      fold3Ref.current,
+      fold4Ref.current,
+    ].filter((el): el is HTMLElement => el !== null)
+    if (folds.length !== 4) return
+
+    // Lock the container purely visually so iOS never creates competing native momentum scroll
+    const prevScrollerOverflow = scrollerEl ? scrollerEl.style.overflowY : ""
+    const prevScrollerTouch = scrollerEl ? scrollerEl.style.touchAction : ""
+    const prevContainerHeight = container.style.height
+    const prevContainerOverflow = container.style.overflow
+    if (scrollerEl) {
+      scrollerEl.style.overflowY = "hidden"
+      scrollerEl.style.touchAction = "none"
+    }
+    container.style.height = "100dvh"
+    container.style.overflow = "hidden"
+
+    // Apply clean GPU-composited fixed deck layering directly to the 4 folds
+    const zIndices = [10, 20, 30, 40]
+    const stackEase = "transform 0.52s cubic-bezier(0.22, 1, 0.36, 1)"
+    const panEase = "transform 0.44s cubic-bezier(0.25, 0.9, 0.35, 1)"
+
+    folds.forEach((fold, idx) => {
+      fold.style.position = "fixed"
+      fold.style.left = "0"
+      fold.style.right = "0"
+      fold.style.top = "0"
+      fold.style.width = "100%"
+      fold.style.height = "auto"
+      fold.style.minHeight = "100dvh"
+      fold.style.zIndex = String(zIndices[idx])
+      fold.style.backgroundColor = "#071222"
+      fold.style.backgroundImage =
+        "linear-gradient(180deg, #0b1c33 0%, #071222 42%, #040a14 100%)"
+      fold.style.backfaceVisibility = "hidden"
+      fold.style.webkitBackfaceVisibility = "hidden"
+      fold.style.opacity = "1"
+      fold.style.willChange = "transform"
+      fold.style.transition = stackEase
+      fold.style.transform = idx === 0 ? "translate3d(0, 0, 0)" : "translate3d(0, 100dvh, 0)"
+      fold.style.pointerEvents = idx === 0 ? "auto" : "none"
+    })
+
+    let state = 0 // 0..7
+    let isAnimating = false
+    let animTimer: ReturnType<typeof setTimeout> | null = null
+
+    const getSectionPanOffset = (sectionIdx: number): number => {
+      const vh = window.innerHeight
+      const fold = folds[sectionIdx]
+      const h = fold.scrollHeight || fold.offsetHeight
+      const overflow = Math.max(0, Math.round(h - vh))
+      return overflow
+    }
+
+    const applyState = (nextState: number, animate: boolean) => {
+      const activeSec = Math.floor(nextState / 2) // 0..3
+      const isRemaining = nextState % 2 === 1
+
+      // Show mobile header cleanly at the opening of every section (states 0, 2, 4, 6);
+      // hide only when panned down into remaining content (states 1, 3, 5, 7) so it never overlaps text.
+      window.dispatchEvent(new CustomEvent("hos-mobile-nav-hide", { detail: isRemaining }))
+
+      folds.forEach((fold, idx) => {
+        const panOffset = idx === activeSec && isRemaining ? getSectionPanOffset(idx) : 0
+        const wasActive = idx === Math.floor(state / 2)
+        const isStackChange = idx === activeSec && activeSec !== Math.floor(state / 2)
+
+        fold.style.transition = animate
+          ? isStackChange || idx > activeSec
+            ? stackEase
+            : panEase
+          : "none"
+
+        if (idx < activeSec) {
+          // Stay solidly visible underneath at its last panned position (zero flicker!)
+          const prevPan = getSectionPanOffset(idx)
+          fold.style.transform = `translate3d(0, -${prevPan}px, 0)`
+          fold.style.pointerEvents = "none"
+        } else if (idx === activeSec) {
+          fold.style.transform = `translate3d(0, -${panOffset}px, 0)`
+          fold.style.pointerEvents = "auto"
+        } else {
+          // Parked completely offscreen below, ready to stack up smoothly over active section
+          if (!wasActive || nextState < state) {
+            fold.style.transform = "translate3d(0, 100dvh, 0)"
+          } else {
+            fold.style.transform = "translate3d(0, 100dvh, 0)"
+          }
+          fold.style.pointerEvents = "none"
+        }
+      })
+
+      state = nextState
+    }
+
+    const stepState = (dir: 1 | -1) => {
+      if (isAnimating) return
+      const next = Math.max(0, Math.min(7, state + dir))
+      if (next === state) return
+
+      isAnimating = true
+      applyState(next, true)
+
+      if (animTimer) clearTimeout(animTimer)
+      animTimer = setTimeout(() => {
+        isAnimating = false
+        animTimer = null
+      }, 540)
+    }
+
+    // Touch gesture recognizer: strictly ONE gesture = ONE state change
+    let startX = 0
+    let startY = 0
+    let gestureLocked = false
+    let onVelvet = false
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (modalOpenRef.current || e.touches.length !== 1) return
+      startX = e.touches[0].clientX
+      startY = e.touches[0].clientY
+      gestureLocked = false
+      const target = e.target as HTMLElement | null
+      onVelvet = !isRevealedRef.current && Boolean(target?.closest(".ddm-root"))
+    }
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (modalOpenRef.current || e.touches.length !== 1) return
+      if (onVelvet) return // Never interfere with the two-swipe velvet veil interaction
+      if (e.cancelable) e.preventDefault()
+      if (gestureLocked || isAnimating) return
+
+      const dx = e.touches[0].clientX - startX
+      const dy = startY - e.touches[0].clientY
+      if (Math.abs(dx) > Math.abs(dy) * 1.15 && Math.abs(dx) > 12) {
+        gestureLocked = true
+        return
+      }
+      if (Math.abs(dy) >= 28) {
+        gestureLocked = true
+        stepState(dy > 0 ? 1 : -1)
+      }
+    }
+
+    const onTouchEnd = () => {
+      gestureLocked = false
+      onVelvet = false
+    }
+
+    // Re-clamp current state on orientation / viewport resize
+    const onResize = () => {
+      applyState(state, false)
+    }
+
+    container.addEventListener("touchstart", onTouchStart, { passive: true })
+    container.addEventListener("touchmove", onTouchMove, { passive: false })
+    container.addEventListener("touchend", onTouchEnd, { passive: true })
+    container.addEventListener("touchcancel", onTouchEnd, { passive: true })
+    window.addEventListener("resize", onResize)
+
+    return () => {
+      if (animTimer) clearTimeout(animTimer)
+      container.removeEventListener("touchstart", onTouchStart)
+      container.removeEventListener("touchmove", onTouchMove)
+      container.removeEventListener("touchend", onTouchEnd)
+      container.removeEventListener("touchcancel", onTouchEnd)
+      window.removeEventListener("resize", onResize)
+      window.dispatchEvent(new CustomEvent("hos-mobile-nav-hide", { detail: false }))
+      if (scrollerEl) {
+        scrollerEl.style.overflowY = prevScrollerOverflow
+        scrollerEl.style.touchAction = prevScrollerTouch
+      }
+      container.style.height = prevContainerHeight
+      container.style.overflow = prevContainerOverflow
+      folds.forEach((fold) => {
+        fold.style.position = ""
+        fold.style.left = ""
+        fold.style.right = ""
+        fold.style.top = ""
+        fold.style.width = ""
+        fold.style.height = ""
+        fold.style.minHeight = ""
+        fold.style.zIndex = ""
+        fold.style.transform = ""
+        fold.style.transition = ""
+        fold.style.willChange = ""
+        fold.style.pointerEvents = ""
+      })
     }
   }, [])
 
@@ -102,6 +347,13 @@ export default function MayuriVeenaReveal({ onReserve, onBack }: MayuriVeenaReve
 
     const container = containerRef.current
     if (!container) return
+
+    // On mobile (<= 768px), preserve iOS/Android native 120Hz hardware-composited scrolling.
+    // Programmatic scrollTop hijacking + overflow:hidden + sticky causes stutter/overlap in iOS WebKit.
+    // Desktop/laptop (> 768px) keeps the full original GSAP ScrollTrigger + sequential lock untouched.
+    if (window.innerWidth <= 768) {
+      return
+    }
 
     const scrollerEl = container.closest("[data-scrollable='true']") as HTMLElement | null
     const scroller: HTMLElement | Window = scrollerEl || window
@@ -299,15 +551,15 @@ export default function MayuriVeenaReveal({ onReserve, onBack }: MayuriVeenaReve
         return
       }
 
+      const isMobileViewport = window.innerWidth <= 768
       scrollProxy.y = startY
       activeTween = gsap.to(scrollProxy, {
         y: targetY,
-        duration: TRANSITION_DURATION_S,
-        ease: "power2.inOut",
+        duration: isMobileViewport ? 0.44 : TRANSITION_DURATION_S,
+        ease: isMobileViewport ? "power2.out" : "power2.inOut",
         overwrite: true,
         onUpdate: () => {
           setScrollTop(scrollProxy.y)
-          ScrollTrigger.update()
         },
         onComplete: () => {
           activeTween = null
@@ -322,7 +574,10 @@ export default function MayuriVeenaReveal({ onReserve, onBack }: MayuriVeenaReve
 
     const goToAdjacentScreen = (dir: 1 | -1): boolean => {
       if (isTransitioning) return false
-      computeSections()
+      const isMobileViewport = window.innerWidth <= 768
+      if (!isMobileViewport || sections.length === 0) {
+        computeSections()
+      }
       if (sections.length === 0) return false
 
       const sec = sections[activeScreenIdx]
@@ -485,7 +740,8 @@ export default function MayuriVeenaReveal({ onReserve, onBack }: MayuriVeenaReve
 
       if (touchHandled || isTransitioning) return
 
-      if (Math.abs(dy) >= TOUCH_SWIPE_THRESHOLD) {
+      const mobileSwipeThreshold = window.innerWidth <= 768 ? 22 : TOUCH_SWIPE_THRESHOLD
+      if (Math.abs(dy) >= mobileSwipeThreshold) {
         touchHandled = true
         goToAdjacentScreen(dy > 0 ? 1 : -1)
       }
@@ -552,7 +808,6 @@ export default function MayuriVeenaReveal({ onReserve, onBack }: MayuriVeenaReve
     }
 
     const ro = new ResizeObserver(handleResize)
-    ro.observe(container)
     if (scrollerEl) ro.observe(scrollerEl)
 
     const onWheelCapture = (e: WheelEvent) => {
@@ -662,6 +917,7 @@ export default function MayuriVeenaReveal({ onReserve, onBack }: MayuriVeenaReve
           {/* CENTRE: Velvet Cloth Tear Reveal Frame */}
           <div className="mv-center-col">
             <div
+              ref={velvetBoxRef}
               onClick={() => {
                 if (isRevealed) {
                   setModalImage({
@@ -735,6 +991,7 @@ export default function MayuriVeenaReveal({ onReserve, onBack }: MayuriVeenaReve
                   <img
                     src="/images/DSC00362.JPEG"
                     alt="Mayuri Veena Collectible"
+                    decoding="async"
                     style={{
                       width: "100%",
                       height: "100%",
@@ -891,8 +1148,10 @@ export default function MayuriVeenaReveal({ onReserve, onBack }: MayuriVeenaReve
                 src="/images/veena/DSC00042.JPEG"
                 alt="Present-day recreated Mayuri Veena peacock resonator"
                 className="mv-photo-img"
+                loading="lazy"
+                decoding="async"
               />
-              <div className="mv-expand-badge">Expand Detail ↗</div>
+              <div className="mv-expand-badge">Expand Detail<span className="mv-expand-arrow"> ↗</span></div>
             </div>
           </div>
         </div>
@@ -1141,8 +1400,10 @@ export default function MayuriVeenaReveal({ onReserve, onBack }: MayuriVeenaReve
                 src="/images/veena/DSC00037.JPEG"
                 alt="Mayuri Veena Unveiling at Bikaner House"
                 className="mv-photo-img"
+                loading="lazy"
+                decoding="async"
               />
-              <div className="mv-expand-badge">Expand Detail ↗</div>
+              <div className="mv-expand-badge">Expand Detail<span className="mv-expand-arrow"> ↗</span></div>
             </div>
           </div>
 
@@ -1607,6 +1868,71 @@ export default function MayuriVeenaReveal({ onReserve, onBack }: MayuriVeenaReve
           }
         }
 
+        @media (max-width: 768px) {
+          .mv-stack-fold {
+            contain: none !important;
+            background-color: #071222 !important;
+            background-image: linear-gradient(180deg, #0b1c33 0%, #071222 42%, #040a14 100%) !important;
+            opacity: 1 !important;
+            min-height: 100dvh !important;
+            padding-top: calc(74px + env(safe-area-inset-top, 0px)) !important;
+            padding-bottom: 64px !important;
+            padding-left: 20px !important;
+            padding-right: 20px !important;
+            box-shadow: 0 -22px 48px rgba(0, 0, 0, 0.72) !important;
+            border-top: 1px solid rgba(223, 186, 115, 0.14) !important;
+          }
+          .mv-stack-fold:first-of-type {
+            box-shadow: none !important;
+            border-top: none !important;
+            padding-top: calc(82px + env(safe-area-inset-top, 0px)) !important;
+            gap: 0 !important;
+          }
+          .mv-stack-fold:first-of-type .mv-center-col {
+            margin-top: 0 !important;
+          }
+          .mv-stack-fold:first-of-type .mv-triptych {
+            gap: 14px !important;
+            min-height: calc(100dvh - 82px - env(safe-area-inset-top, 0px) - 22px) !important;
+            justify-content: center !important;
+          }
+          .mv-stack-fold:first-of-type .mv-opening-story {
+            margin-top: 0 !important;
+            padding-top: 28px !important;
+            padding-bottom: 32px !important;
+          }
+          .mv-stack-fold:last-of-type {
+            padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+          }
+          .mv-right .mv-eyebrow {
+            margin-bottom: 9px !important;
+          }
+          .mv-triptych-heading--edition {
+            margin-top: 0 !important;
+          }
+          .mv-expand-arrow {
+            display: none !important;
+          }
+          .mv-triptych {
+            gap: 20px !important;
+          }
+          .mv-opening-story {
+            margin-top: 28px !important;
+            padding-top: 24px !important;
+            border-top: 1px solid rgba(223, 186, 115, 0.16) !important;
+          }
+          .mv-editorial-split,
+          .mv-editorial-split--reversed,
+          .mv-final-grid {
+            gap: 28px !important;
+          }
+          .mv-final-divider {
+            margin: 26px 0 !important;
+          }
+          .ddm-root {
+            touch-action: none;
+          }
+        }
         @media (max-width: 960px) {
           .mv-editorial-split,
           .mv-editorial-split--reversed,

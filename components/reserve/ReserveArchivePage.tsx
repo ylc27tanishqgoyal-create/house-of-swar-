@@ -330,7 +330,9 @@ export default function ReserveArchivePage({ initialArchive }: Props) {
               <div className="sb-cta-block">
                 <h2 className="sb-sub-heading">Join Swar Beloved</h2>
                 <p className="sb-cta-supporting">
-                  A place among those who share a love for the world of Indian classical music.
+                  A place among those who share a love for{" "}
+                  <br className="sb-mobile-br" />
+                  the world of Indian classical music.
                 </p>
 
                 <button
@@ -821,6 +823,109 @@ export default function ReserveArchivePage({ initialArchive }: Props) {
           justify-content: center;
           align-items: center;
           overflow-x: clip;
+        }
+        .sb-mobile-br {
+          display: none;
+        }
+        @media (max-width: 768px) {
+          .sb-mobile-br {
+            display: inline;
+          }
+          .sb-root {
+            background-image: url('/images/sb.png?v=2') !important;
+            background-size: cover !important;
+            background-position: center bottom !important;
+            background-repeat: no-repeat !important;
+            background-attachment: scroll !important;
+            padding-top: calc(74px + env(safe-area-inset-top, 0px)) !important;
+            justify-content: flex-start !important;
+          }
+          .sb-stage {
+            min-height: auto !important;
+            justify-content: flex-start !important;
+            padding: 18px 26px calc(38px + env(safe-area-inset-bottom, 0px)) !important;
+          }
+          .sb-eyebrow-row {
+            margin-bottom: 14px !important;
+          }
+          .sb-main-heading {
+            font-size: 2.5rem !important;
+            margin-bottom: 16px !important;
+          }
+          .sb-intro-copy {
+            gap: 13px !important;
+            max-width: 318px !important;
+          }
+          .sb-body-lead {
+            font-size: 0.73rem !important;
+            line-height: 1.7 !important;
+          }
+          .sb-body {
+            font-size: 0.69rem !important;
+            line-height: 1.7 !important;
+          }
+          .sb-divider {
+            margin: 22px auto 20px !important;
+          }
+          .sb-sub-heading {
+            font-size: 1.9rem !important;
+            margin-bottom: 8px !important;
+          }
+          .sb-cta-supporting {
+            font-size: 0.74rem !important;
+            line-height: 1.65 !important;
+            max-width: 280px !important;
+            margin: 0 auto 18px !important;
+          }
+          .sb-primary-btn {
+            margin-bottom: 8px !important;
+            font-size: 9.5px !important;
+            padding: 12px 24px !important;
+          }
+          /* Consistent subtle ~6–9% reduction across all mobile questionnaire screens */
+          .sb-main-heading--md {
+            font-size: 2.2rem !important;
+            margin-bottom: 10px !important;
+          }
+          .sb-main-heading--confirm {
+            font-size: 1.92rem !important;
+          }
+          .sb-question-heading {
+            font-size: 1.88rem !important;
+            margin-bottom: 10px !important;
+          }
+          .sb-option-title {
+            font-size: 10px !important;
+            letter-spacing: 0.19em !important;
+          }
+          .sb-option-desc {
+            font-size: 0.78rem !important;
+            line-height: 1.62 !important;
+          }
+          .sb-archive-meta {
+            font-size: 9px !important;
+          }
+          .sb-archive-name {
+            font-size: 1.9rem !important;
+          }
+          .sb-supporting {
+            font-size: 0.76rem !important;
+            line-height: 1.65 !important;
+            margin-bottom: 18px !important;
+          }
+          .sb-label {
+            font-size: 9.2px !important;
+          }
+          .sb-input,
+          .sb-textarea {
+            font-size: 12px !important;
+          }
+          .sb-back-btn {
+            font-size: 9.5px !important;
+          }
+          .sb-progress-label {
+            font-size: 9px !important;
+          }
         }
         .sb-stage {
           width: 100%;

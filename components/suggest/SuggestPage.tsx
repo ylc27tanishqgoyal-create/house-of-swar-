@@ -57,6 +57,7 @@ export default function SuggestPage({ onNavigate }: SuggestPageProps) {
 
   return (
     <div
+      className="hos-suggest-root"
       style={{
         position: "relative",
         minHeight: "100vh",
@@ -108,6 +109,7 @@ export default function SuggestPage({ onNavigate }: SuggestPageProps) {
             <div className="hos-suggest-left">
               {/* CULTURAL DIRECTIONS gold label */}
               <div
+                className="hos-suggest-eyebrow"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -138,6 +140,7 @@ export default function SuggestPage({ onNavigate }: SuggestPageProps) {
 
               {/* Main Heading: What should exist next? */}
               <h1
+                className="hos-suggest-heading"
                 style={{
                   fontFamily: "'Tangerine', cursive",
                   fontSize: "clamp(2.9rem, 4.1vw, 3.85rem)",
@@ -154,6 +157,7 @@ export default function SuggestPage({ onNavigate }: SuggestPageProps) {
 
               {/* Short fine gold divider below heading */}
               <div
+                className="hos-suggest-rule"
                 style={{
                   width: "56px",
                   height: "1px",
@@ -164,6 +168,7 @@ export default function SuggestPage({ onNavigate }: SuggestPageProps) {
 
               {/* First Supporting Paragraph */}
               <p
+                className="hos-suggest-para"
                 style={{
                   fontFamily: "'Poppins', sans-serif",
                   fontStyle: "italic",
@@ -175,13 +180,14 @@ export default function SuggestPage({ onNavigate }: SuggestPageProps) {
                 }}
               >
                 House of Swar is documenting India&apos;s classical music traditions one work at a
-                time. The sequence of works is not predetermined — it is shaped by the
+                time. The sequence of works is not predetermined - it is shaped by the
                 conversations we have with collectors, scholars, and those who engage with our
                 mission.
               </p>
 
               {/* Second Supporting Paragraph */}
               <p
+                className="hos-suggest-para hos-suggest-para--last"
                 style={{
                   fontFamily: "'Poppins', sans-serif",
                   fontStyle: "italic",
@@ -193,7 +199,7 @@ export default function SuggestPage({ onNavigate }: SuggestPageProps) {
                 }}
               >
                 If there is a tradition, an instrument, a period, a lineage, or a cultural story
-                that you believe deserves documentation — tell us. We read every submission. We
+                that you believe deserves documentation - tell us. We read every submission. We
                 take these seriously.
               </p>
             </div>
@@ -216,6 +222,7 @@ export default function SuggestPage({ onNavigate }: SuggestPageProps) {
                   >
                     {/* Section Label: YOUR SUGGESTION */}
                     <div
+                      className="hos-suggest-form-label"
                       style={{
                         fontFamily: "'Cinzel', serif",
                         fontSize: "9px",
@@ -249,6 +256,7 @@ export default function SuggestPage({ onNavigate }: SuggestPageProps) {
 
                     {/* Textarea */}
                     <textarea
+                      className="hos-suggest-textarea"
                       required
                       rows={5}
                       value={suggestionText}
@@ -280,7 +288,7 @@ export default function SuggestPage({ onNavigate }: SuggestPageProps) {
                     />
 
                     {/* EXAMPLES LIST */}
-                    <div style={{ marginTop: "18px", marginBottom: "22px" }}>
+                    <div className="hos-suggest-examples" style={{ marginTop: "18px", marginBottom: "22px" }}>
                       <div
                         style={{
                           fontFamily: "'Cinzel', serif",
@@ -340,6 +348,7 @@ export default function SuggestPage({ onNavigate }: SuggestPageProps) {
 
                     {/* Submit Button */}
                     <button
+                      className="hos-suggest-submit"
                       type="submit"
                       disabled={isSubmitting}
                       style={{
@@ -473,6 +482,7 @@ export default function SuggestPage({ onNavigate }: SuggestPageProps) {
 
       {/* ── Discreet Prestigious Footer Note ── */}
       <footer
+        className="hos-suggest-footer"
         style={{
           position: "relative",
           zIndex: 2,
@@ -513,6 +523,75 @@ export default function SuggestPage({ onNavigate }: SuggestPageProps) {
           }
           .hos-suggest-right {
             padding-top: 0;
+          }
+        }
+        @media (max-width: 768px) {
+          .hos-suggest-root {
+            background-image: url('/images/cs.png?v=2') !important;
+            background-size: cover !important;
+            background-position: center bottom !important;
+            background-repeat: no-repeat !important;
+            background-attachment: scroll !important;
+            padding-top: calc(82px + env(safe-area-inset-top, 0px)) !important;
+            padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+            justify-content: flex-start !important;
+          }
+          .hos-suggest-main {
+            padding-left: 20px !important;
+            padding-right: 46px !important;
+          }
+          .hos-suggest-grid {
+            gap: 24px !important;
+          }
+          .hos-suggest-eyebrow {
+            margin-bottom: 7px !important;
+          }
+          .hos-suggest-heading {
+            font-size: 2.38rem !important;
+            margin-bottom: 9px !important;
+          }
+          .hos-suggest-rule {
+            margin-bottom: 12px !important;
+          }
+          .hos-suggest-para {
+            font-size: 10.6px !important;
+            line-height: 1.66 !important;
+            margin-bottom: 13px !important;
+          }
+          .hos-suggest-para--last {
+            margin-bottom: 0 !important;
+          }
+          .hos-suggest-form-label {
+            margin-bottom: 7px !important;
+            font-size: 8.5px !important;
+          }
+          .hos-suggest-textarea {
+            width: 68% !important;
+            min-height: 94px !important;
+            padding: 9px 11px !important;
+            font-size: 10.6px !important;
+            line-height: 1.54 !important;
+            background-color: rgba(10, 19, 29, 0.22) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+          }
+          .hos-suggest-examples {
+            margin-top: 16px !important;
+            margin-bottom: 18px !important;
+          }
+          .hos-suggest-examples ul {
+            gap: 6px !important;
+          }
+          .hos-suggest-examples li {
+            font-size: 10.4px !important;
+            line-height: 1.46 !important;
+          }
+          .hos-suggest-submit {
+            padding: 10px 18px !important;
+            font-size: 9.5px !important;
+          }
+          .hos-suggest-footer {
+            display: none !important;
           }
         }
       `}</style>
