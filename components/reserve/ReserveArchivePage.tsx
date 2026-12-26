@@ -750,8 +750,9 @@ export default function ReserveArchivePage({ initialArchive }: Props) {
 
                 <div className="sb-divider sb-divider--sm" />
 
-                <p className="sb-body sb-body--gold">
-                  We look forward to welcoming you into the House.
+                <p className="sb-body sb-body--gold sb-confirm-closing">
+                  We look forward to welcoming
+                  <br className="sb-mobile-br" /> you into the House.
                 </p>
               </div>
               </section>
@@ -794,8 +795,9 @@ export default function ReserveArchivePage({ initialArchive }: Props) {
 
                 <div className="sb-divider sb-divider--sm" />
 
-                <p className="sb-body sb-body--gold">
-                  We look forward to continuing the conversation.
+                <p className="sb-body sb-body--gold sb-confirm-closing">
+                  We look forward to continuing
+                  <br className="sb-mobile-br" /> the conversation.
                 </p>
               </div>
               </section>
@@ -925,6 +927,57 @@ export default function ReserveArchivePage({ initialArchive }: Props) {
           }
           .sb-progress-label {
             font-size: 9px !important;
+          }
+          /* Thank-you confirmation screens — centered & clear of bottom-right painting */
+          .sb-screen--confirm {
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+            max-width: 318px !important;
+            min-height: calc(100dvh - 140px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+            margin: 0 auto !important;
+            padding: 40px 0 calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+          }
+          .sb-screen--confirm .sb-eyebrow-row {
+            justify-content: center !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            margin-bottom: 18px !important;
+          }
+          .sb-screen--confirm .sb-main-heading--confirm {
+            font-size: 2.05rem !important;
+            line-height: 1.24 !important;
+            text-align: center !important;
+            margin: 0 auto 20px !important;
+          }
+          .sb-screen--confirm .sb-main-heading--md {
+            font-size: 2.2rem !important;
+            text-align: center !important;
+            margin: 0 auto 20px !important;
+          }
+          .sb-screen--confirm .sb-confirm-copy {
+            width: 100% !important;
+            max-width: 296px !important;
+            align-items: center !important;
+            text-align: center !important;
+            margin: 0 auto !important;
+            gap: 16px !important;
+          }
+          .sb-screen--confirm .sb-confirm-copy .sb-body-lead,
+          .sb-screen--confirm .sb-confirm-copy .sb-body {
+            text-align: center !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+          }
+          .sb-screen--confirm .sb-divider--sm {
+            margin: 8px auto !important;
+          }
+          .sb-screen--confirm .sb-confirm-closing {
+            max-width: 250px !important;
+            text-align: center !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            line-height: 1.75 !important;
           }
         }
         .sb-stage {
