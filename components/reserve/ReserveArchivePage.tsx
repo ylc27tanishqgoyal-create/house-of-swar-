@@ -1055,6 +1055,11 @@ export default function ReserveArchivePage({ initialArchive }: Props) {
           margin: 0 auto;
           padding: 0 0 clamp(64px, 11vh, 110px);
         }
+        @media (min-width: 769px) {
+          .sb-screen--confirm {
+            padding: 0;
+          }
+        }
         .sb-screen--confirm .sb-eyebrow-row {
           margin-bottom: clamp(28px, 4.2vh, 42px);
         }
